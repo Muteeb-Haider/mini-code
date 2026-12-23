@@ -1,0 +1,22 @@
+kind = "bug"
+file = "shop/users.py"
+prompt = "Listing users returns the wrong page: page 1 starts at user 11. Fix it."
+
+test = '''
+from shop.users import list_users
+def test_pages():
+    assert [u["id"] for u in list_users(1, 10)["items"]] == list(range(1, 11))
+    assert [u["id"] for u in list_users(3, 10)["items"]] == list(range(21, 26))
+'''
+
+[[setup]]
+old = '''
+(page - 1) * size'''
+new = '''
+page * size'''
+
+[[solution]]
+old = '''
+page * size'''
+new = '''
+(page - 1) * size'''

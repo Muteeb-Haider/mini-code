@@ -1,0 +1,23 @@
+kind = "bug"
+file = "shop/dates.py"
+prompt = "Delivery dates sometimes fall on a Saturday. Weekends are not working days."
+
+test = '''
+from datetime import date
+from shop.dates import add_business_days
+def test_skips_weekend():
+    assert add_business_days(date(2026, 1, 9), 1) == date(2026, 1, 12)
+    assert add_business_days(date(2026, 1, 9), 6) == date(2026, 1, 19)
+'''
+
+[[setup]]
+old = '''
+current.weekday() < 5'''
+new = '''
+current.weekday() < 6'''
+
+[[solution]]
+old = '''
+current.weekday() < 6'''
+new = '''
+current.weekday() < 5'''

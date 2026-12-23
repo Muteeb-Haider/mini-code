@@ -1,0 +1,33 @@
+kind = "refactor"
+file = "shop/reports.py"
+prompt = "Rewrite sales_by_region to use collections.defaultdict or Counter in place of the manual .get() lookups. It must still return a plain dict."
+
+test = '''
+import inspect
+from shop.reports import sales_by_region
+def test_plain_dict():
+    result = sales_by_region([{"region": "EU", "amount": 5}, {"region": "US", "amount": 1}, {"region": "EU", "amount": 2}])
+    assert result == {"EU": 7, "US": 1} and type(result) is dict
+    assert ".get(" not in inspect.getsource(sales_by_region)
+'''
+
+[[solution]]
+old = '''
+    totals: dict[str, int] = {}
+    for order in orders:
+        totals[order["region"]] = totals.get(order["region"], 0) + order["amount"]
+    return totals'''
+new = '''
+    totals: Counter = Counter()
+    for order in orders:
+        totals[order["region"]] += order["amount"]
+    return dict(totals)'''
+
+[[solution]]
+old = '''
+import io
+'''
+new = '''
+import io
+from collections import Counter
+'''

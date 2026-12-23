@@ -1,0 +1,24 @@
+kind = "bug"
+file = "shop/cart.py"
+prompt = "Adding the same product to the cart twice keeps only the last quantity. It should add them up."
+
+test = '''
+from shop.cart import Cart
+def test_adds_up():
+    cart = Cart()
+    cart.add("tea", 300, 2)
+    cart.add("tea", 300, 3)
+    assert cart.total_cents() == 1500
+'''
+
+[[setup]]
+old = '''
+self.lines[sku]["quantity"] += quantity'''
+new = '''
+self.lines[sku]["quantity"] = quantity'''
+
+[[solution]]
+old = '''
+self.lines[sku]["quantity"] = quantity'''
+new = '''
+self.lines[sku]["quantity"] += quantity'''

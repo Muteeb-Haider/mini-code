@@ -1,0 +1,52 @@
+kind = "refactor"
+file = "shop/pricing.py"
+prompt = "domestic_invoice and export_invoice are copies of each other. Move the shared code into invoice(items, tax_percent) and have both call it. Their output must not change."
+
+test = '''
+import inspect
+from shop import pricing
+def test_shared():
+    items = [("Tea", 1000), ("Cake", 250)]
+    assert pricing.invoice(items, 10) == "Tea: 10.00\nCake: 2.50\nTax: 1.25\nTotal: 13.75"
+    assert pricing.domestic_invoice(items) == pricing.invoice(items, 20)
+    assert pricing.export_invoice(items) == pricing.invoice(items, 0)
+    for f in (pricing.domestic_invoice, pricing.export_invoice):
+        assert "invoice(" in inspect.getsource(f).split(":", 1)[1] and "Total" not in inspect.getsource(f)
+'''
+
+[[solution]]
+old = '''
+def domestic_invoice(items: list[tuple[str, int]]) -> str:
+    subtotal = sum(price for _, price in items)
+    tax = subtotal * 20 // 100
+    lines = [f"{name}: {price / 100:.2f}" for name, price in items]
+    lines.append(f"Tax: {tax / 100:.2f}")
+    lines.append(f"Total: {(subtotal + tax) / 100:.2f}")
+    return "\n".join(lines)
+
+
+def export_invoice(items: list[tuple[str, int]]) -> str:
+    subtotal = sum(price for _, price in items)
+    tax = subtotal * 0 // 100
+    lines = [f"{name}: {price / 100:.2f}" for name, price in items]
+    lines.append(f"Tax: {tax / 100:.2f}")
+    lines.append(f"Total: {(subtotal + tax) / 100:.2f}")
+    return "\n".join(lines)
+'''
+new = '''
+def invoice(items: list[tuple[str, int]], tax_percent: int) -> str:
+    subtotal = sum(price for _, price in items)
+    tax = subtotal * tax_percent // 100
+    lines = [f"{name}: {price / 100:.2f}" for name, price in items]
+    lines.append(f"Tax: {tax / 100:.2f}")
+    lines.append(f"Total: {(subtotal + tax) / 100:.2f}")
+    return "\n".join(lines)
+
+
+def domestic_invoice(items: list[tuple[str, int]]) -> str:
+    return invoice(items, 20)
+
+
+def export_invoice(items: list[tuple[str, int]]) -> str:
+    return invoice(items, 0)
+'''

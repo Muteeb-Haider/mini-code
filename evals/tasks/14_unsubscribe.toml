@@ -1,0 +1,28 @@
+kind = "feature"
+file = "shop/events.py"
+prompt = "Add an unsubscribe(event, handler) method to EventBus. It returns True if the handler was removed and False if it was not subscribed."
+
+test = '''
+from shop.events import EventBus
+def test_unsubscribe():
+    seen = []
+    handler = seen.append
+    bus = EventBus()
+    bus.subscribe("sold", handler)
+    assert bus.unsubscribe("sold", handler) is True
+    assert bus.unsubscribe("sold", handler) is False
+    assert bus.unsubscribe("other", handler) is False
+    assert bus.publish("sold", 1) == 0 and seen == []
+'''
+
+[[solution]]
+old = '''
+    def publish(self'''
+new = '''
+    def unsubscribe(self, event: str, handler) -> bool:
+        if handler not in self.handlers.get(event, []):
+            return False
+        self.handlers[event].remove(handler)
+        return True
+
+    def publish(self'''

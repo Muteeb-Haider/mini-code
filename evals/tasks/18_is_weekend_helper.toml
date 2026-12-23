@@ -1,0 +1,33 @@
+kind = "refactor"
+file = "shop/dates.py"
+prompt = "Pull the weekend check out of add_business_days into a public is_weekend(day) function and use it there. Behaviour must not change."
+
+test = '''
+import inspect
+from datetime import date
+from shop import dates
+def test_helper():
+    assert [dates.is_weekend(date(2026, 1, d)) for d in (9, 10, 11, 12)] == [False, True, True, False]
+    assert "is_weekend(" in inspect.getsource(dates.add_business_days)
+    assert dates.add_business_days(date(2026, 1, 9), 1) == date(2026, 1, 12)
+'''
+
+[[solution]]
+old = '''
+def add_business_days(start: date, days: int) -> date:
+    """Move forward by a number of working days, skipping Saturday and Sunday."""
+    current = start
+    while days > 0:
+        current += timedelta(days=1)
+        if current.weekday() < 5:'''
+new = '''
+def is_weekend(day: date) -> bool:
+    return day.weekday() >= 5
+
+
+def add_business_days(start: date, days: int) -> date:
+    """Move forward by a number of working days, skipping Saturday and Sunday."""
+    current = start
+    while days > 0:
+        current += timedelta(days=1)
+        if not is_weekend(current):'''

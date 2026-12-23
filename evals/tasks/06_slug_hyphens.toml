@@ -1,0 +1,22 @@
+kind = "bug"
+file = "shop/text.py"
+prompt = "Product URLs contain runs of hyphens when a title has punctuation, for example 'Tea & Cake' becomes tea---cake."
+
+test = '''
+from shop.text import slugify
+def test_single_hyphens():
+    assert slugify("Tea & Cake") == "tea-cake"
+    assert slugify("  Hot -- Cocoa! ") == "hot-cocoa"
+'''
+
+[[setup]]
+old = '''
+[^a-z0-9]+'''
+new = '''
+[^a-z0-9]'''
+
+[[solution]]
+old = '''
+[^a-z0-9]'''
+new = '''
+[^a-z0-9]+'''

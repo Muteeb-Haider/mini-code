@@ -1,0 +1,35 @@
+kind = "feature"
+file = "shop/cart.py"
+prompt = "Add a set_quantity(sku, quantity) method to Cart. Zero removes the item, a negative number raises ValueError, and an unknown sku raises KeyError."
+
+test = '''
+import pytest
+from shop.cart import Cart
+def test_set_quantity():
+    cart = Cart()
+    cart.add("tea", 300)
+    cart.set_quantity("tea", 4)
+    assert cart.total_cents() == 1200
+    with pytest.raises(ValueError):
+        cart.set_quantity("tea", -1)
+    with pytest.raises(KeyError):
+        cart.set_quantity("cake", 1)
+    cart.set_quantity("tea", 0)
+    assert cart.lines == {}
+'''
+
+[[solution]]
+old = '''
+    def total_cents(self)'''
+new = '''
+    def set_quantity(self, sku: str, quantity: int) -> None:
+        if quantity < 0:
+            raise ValueError("quantity must not be negative")
+        if sku not in self.lines:
+            raise KeyError(sku)
+        if quantity == 0:
+            self.remove(sku)
+        else:
+            self.lines[sku]["quantity"] = quantity
+
+    def total_cents(self)'''

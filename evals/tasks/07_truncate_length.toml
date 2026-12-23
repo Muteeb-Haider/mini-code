@@ -1,0 +1,22 @@
+kind = "bug"
+file = "shop/text.py"
+prompt = "Shortened descriptions come out longer than the limit, because the dots are added on top."
+
+test = '''
+from shop.text import truncate
+def test_limit():
+    assert truncate("abcdefghij", 8) == "abcde..."
+    assert truncate("abcdefgh", 8) == "abcdefgh"
+'''
+
+[[setup]]
+old = '''
+text[: limit - 3]'''
+new = '''
+text[:limit]'''
+
+[[solution]]
+old = '''
+text[:limit]'''
+new = '''
+text[: limit - 3]'''

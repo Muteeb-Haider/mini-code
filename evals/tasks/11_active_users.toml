@@ -1,0 +1,19 @@
+kind = "feature"
+file = "shop/users.py"
+prompt = "Add an active_only parameter (default False) to list_users that leaves out inactive users."
+
+test = '''
+from shop.users import list_users
+def test_active_only():
+    result = list_users(1, 50, active_only=True)
+    assert result["total"] == 20 and all(u["active"] for u in result["items"])
+    assert list_users()["total"] == 25
+'''
+
+[[solution]]
+old = '''
+def list_users(page: int = 1, size: int = 10) -> dict:
+    return paginate(USERS, page, size)'''
+new = '''
+def list_users(page: int = 1, size: int = 10, active_only: bool = False) -> dict:
+    return paginate([u for u in USERS if u["active"] or not active_only], page, size)'''

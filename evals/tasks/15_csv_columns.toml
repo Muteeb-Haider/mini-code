@@ -1,0 +1,27 @@
+kind = "feature"
+file = "shop/reports.py"
+prompt = "Let to_csv take an optional columns list that chooses which columns to write and in what order."
+
+test = '''
+from shop.reports import to_csv
+def test_columns():
+    rows = [{"a": 1, "b": 2, "c": 3}, {"a": 4, "b": 5, "c": 6}]
+    assert to_csv(rows, columns=["c", "a"]) == "c,a\n3,1\n6,4\n"
+    assert to_csv(rows) == "a,b,c\n1,2,3\n4,5,6\n"
+'''
+
+[[solution]]
+old = '''
+def to_csv(rows: list[dict]) -> str:
+    """Write rows as CSV with a header taken from the first row."""
+    if not rows:
+        return ""
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator="\n")'''
+new = '''
+def to_csv(rows: list[dict], columns: list[str] | None = None) -> str:
+    """Write rows as CSV. Columns default to those of the first row."""
+    if not rows:
+        return ""
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=columns or list(rows[0]), extrasaction="ignore", lineterminator="\n")'''

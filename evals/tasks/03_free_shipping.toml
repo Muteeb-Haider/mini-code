@@ -1,0 +1,21 @@
+kind = "bug"
+file = "shop/pricing.py"
+prompt = "An order of exactly 50.00 should ship for free, but the customer is charged."
+
+test = '''
+from shop.pricing import shipping_cents
+def test_threshold():
+    assert [shipping_cents(c) for c in (4999, 5000, 5001)] == [499, 0, 0]
+'''
+
+[[setup]]
+old = '''
+total_cents >= 5000'''
+new = '''
+total_cents > 5000'''
+
+[[solution]]
+old = '''
+total_cents > 5000'''
+new = '''
+total_cents >= 5000'''

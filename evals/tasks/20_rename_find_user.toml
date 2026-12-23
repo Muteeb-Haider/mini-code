@@ -1,0 +1,26 @@
+kind = "refactor"
+file = "shop/users.py"
+prompt = "Rename find_user to get_user everywhere, including the tests. Do not keep the old name."
+
+test = '''
+from shop import users
+def test_renamed():
+    assert users.get_user(3)["name"] == "user3" and users.get_user(99) is None
+    assert not hasattr(users, "find_user")
+'''
+
+[[solution]]
+old = '''
+def find_user('''
+new = '''
+def get_user('''
+
+[[solution]]
+file = "tests/test_shop.py"
+old = "import find_user, list_users"
+new = "import get_user, list_users"
+
+[[solution]]
+file = "tests/test_shop.py"
+old = "and find_user(3)"
+new = "and get_user(3)"

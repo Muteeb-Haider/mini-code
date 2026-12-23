@@ -1,0 +1,22 @@
+kind = "bug"
+file = "shop/reports.py"
+prompt = "The median is wrong for lists with an even number of values."
+
+test = '''
+from shop.reports import median
+def test_even():
+    assert median([4, 1, 3, 2]) == 2.5
+    assert median([1, 3]) == 2
+'''
+
+[[setup]]
+old = '''
+ordered[middle - 1] + ordered[middle]'''
+new = '''
+ordered[middle] + ordered[middle + 1]'''
+
+[[solution]]
+old = '''
+ordered[middle] + ordered[middle + 1]'''
+new = '''
+ordered[middle - 1] + ordered[middle]'''

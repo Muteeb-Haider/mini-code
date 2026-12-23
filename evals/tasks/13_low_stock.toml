@@ -1,0 +1,19 @@
+kind = "feature"
+file = "shop/inventory.py"
+prompt = "Add a low_stock(threshold) method to Inventory that returns the skus with stock at or below the threshold, sorted by name."
+
+test = '''
+from shop.inventory import Inventory
+def test_low_stock():
+    assert Inventory({"tea": 2, "cake": 1, "jam": 3}).low_stock(2) == ["cake", "tea"]
+    assert Inventory().low_stock(5) == []
+'''
+
+[[solution]]
+old = '''
+    def restock(self'''
+new = '''
+    def low_stock(self, threshold: int) -> list[str]:
+        return sorted(sku for sku, n in self.stock.items() if n <= threshold)
+
+    def restock(self'''
